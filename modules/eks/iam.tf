@@ -38,7 +38,7 @@ data "aws_iam_policy_document" "node_assume" {
 
 resource "aws_iam_role" "node" {
     name = "${var.cluster_name}-node-role"
-    assume_role_policy = data.aws_iam_policy_document.node_assume
+    assume_role_policy = data.aws_iam_policy_document.node_assume.json
   
 }
 

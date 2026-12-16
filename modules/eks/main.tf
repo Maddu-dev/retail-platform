@@ -15,7 +15,7 @@ resource "aws_security_group" "node" {
 
 # --- rules (decoupled — this is what breaks the cycle) ---
 resource "aws_security_group_rule" "cluster_from_nodes" {
-  description              = "nodes -> API server"
+  description              = "nodes to API server"
   type                     = "ingress"
   security_group_id        = aws_security_group.cluster.id
   source_security_group_id = aws_security_group.node.id
@@ -25,7 +25,7 @@ resource "aws_security_group_rule" "cluster_from_nodes" {
 }
 
 resource "aws_security_group_rule" "node_from_cluster_kubelet" {
-  description              = "cluster -> kubelet webhooks"
+  description              = "cluster to kubelet webhooks"
   type                     = "ingress"
   security_group_id        = aws_security_group.node.id
   source_security_group_id = aws_security_group.cluster.id
@@ -35,7 +35,7 @@ resource "aws_security_group_rule" "node_from_cluster_kubelet" {
 }
 
 resource "aws_security_group_rule" "node_from_cluster_10250" {
-  description              = "cluster -> kubelet"
+  description              = "cluster to kubelet"
   type                     = "ingress"
   security_group_id        = aws_security_group.node.id
   source_security_group_id = aws_security_group.cluster.id
@@ -45,7 +45,7 @@ resource "aws_security_group_rule" "node_from_cluster_10250" {
 }
 
 resource "aws_security_group_rule" "node_from_nodes" {
-  description       = "node-to-node (DNS, logs, metrics)"
+  description       = "node to node (DNS, logs, metrics)"
   type              = "ingress"
   security_group_id = aws_security_group.node.id
   self              = true
@@ -58,7 +58,7 @@ resource "aws_security_group_rule" "node_from_nodes" {
 
 # --- launch template: the ONLY way to attach a custom SG to managed nodes ---
 data "aws_ssm_parameter" "node_ami" {
-  name = "/aws/service/eks/optimized-ami/${var.cluster_version}/amazon-linux-2/recommended/image_id"
+  name = "/aws/service/eks/optimized-ami/${var.cluster_version}/amazon-linux-2023/x86_64/standard/recommended/image_id"
 }
 
 resource "aws_launch_template" "node" {
@@ -154,6 +154,6 @@ data "tls_certificate" "this" {
 resource "aws_iam_openid_connect_provider" "this" {
     client_id_list = ["sts.amazonaws.com"]
     thumbprint_list = [ data.tls_certificate.this.certificates[0].sha1_fingerprint ]
-    url = aws_eks_cluster.this.identity[0].oidc.issuer
+    url = aws_eks_cluster.this.identity[0].oidc[0].issuer
   
 }

@@ -1,0 +1,54 @@
+resource "helm_release" "argocd" {
+    name = "argocd"
+    repository = "https://argoproj.github.io/argo-helm"
+    chart = "argo-cd"
+    version = "10.20.12"
+    namespace = "argocd"
+    create_namespace = true
+    wait = true
+
+    set = [{
+        name = "server.service.type"
+        value = "LoadBalancer"
+    } ]
+  
+}
+
+resource "helm_release" "argo_rollouts" {
+    name = "argo-rollouts"
+    repository = "https://argoproj.github.io/argo-helm"
+    chart = "argo-rollouts"
+    version = "2.44.1"
+    namespace = "argo-rollouts"
+    create_namespace = true
+    wait = true
+}
+
+resource "helm_release" "external_secrets" {
+    name = "external-secrets"
+    repository = "https://charts.external-secrets.io"
+    chart = "external-secrets"
+    version = "2.15.0"
+    namespace = "external-secrets"
+    create_namespace = true
+    wait = true
+
+    set = [{
+        name = "installCRDs"
+        value = "true"
+    }
+    ]
+  
+}
+
+resource "helm_release" "kube_prometheus_stack" {
+    count = var.enable_monitoring ? 1 : 0
+    name = "kube-prometheus-stack"
+    repository = "https://prometheus-community.github.io/helm-charts"
+    chart = "kube-prometheus-stack"
+    version = "96.4.0"
+    namespace = "monitoring"
+    create_namespace = true
+    wait = true
+  
+}

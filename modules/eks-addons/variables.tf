@@ -6,3 +6,10 @@ variable "enable_monitoring"  {
     default = false
     description = "kube-prometheus-stack; deferred to observability phase" 
 }
+
+variable "enable_keda" {
+    type = bool
+    default = true
+    description = "KEDA controller - pod/event autoscaling; ScaledObjects come from retail-gitops"
+  
+}

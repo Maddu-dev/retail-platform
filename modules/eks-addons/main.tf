@@ -52,3 +52,15 @@ resource "helm_release" "kube_prometheus_stack" {
     wait = true
   
 }
+
+resource "helm_release" "keda" {
+    count = var.enable_keda ? 1 : 0
+    name = "keda"
+    repository = "https://kedacore.github.io/charts"
+    chart = "keda"
+    version = "2.21.2"
+    namespace = "keda"
+    create_namespace = true
+    wait = true
+  
+}

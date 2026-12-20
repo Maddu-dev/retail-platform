@@ -1,0 +1,10 @@
+# Terraform state — contains secrets, never commit
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+**/.terraform/
+
+# Local overrides
+*.tfvars.local
+override.tf

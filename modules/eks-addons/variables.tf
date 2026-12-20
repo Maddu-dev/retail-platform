@@ -13,3 +13,8 @@ variable "enable_keda" {
     description = "KEDA controller - pod/event autoscaling; ScaledObjects come from retail-gitops"
   
 }
+
+variable "eso_role_arn" {
+  type        = string
+  description = "IRSA role ARN for the ESO controller (created by the eks module)"
+}

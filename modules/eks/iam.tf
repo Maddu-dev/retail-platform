@@ -60,3 +60,43 @@ resource "aws_iam_role_policy_attachment" "node_cni" {
     role = aws_iam_role.node.name
   
 }
+
+#IRSA: Let the ESO controller's service account assume this role via OIDC
+
+data "aws_iam_policy_document" "eso_assume" {
+  statement {
+    effect = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    principals {
+      type = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.this.arn]
+    }
+    condition {
+      test = "StringEquals"
+      variable = "${replace(aws_iam_openid_connect_provider.this.url, "https://", "")}:sub"
+      values = ["system:serviceaacount:external-secrets:external-secrets"]
+    }
+    condition {
+    test = "StringEquals"
+    variable = "${replace(aws_iam_openid_connect_provider.this.url, "https://", "")}:sub"
+    values = ["system:serviceaccount:external-secrets:external-secrets"]
+
+    }
+    condition {
+      test = "StringEquals"
+      variable = "${replace(aws_iam_openid_connect_provider.this.url, "https://", "")}:aud"
+      values = ["sts.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "eso" {
+    name = "${var.cluster_name}-eso-role"
+    assume_role_policy = data.aws_iam_policy_document.eks_assume.json
+  
+}
+
+resource "aws_iam_role_policy_attachment" "eso_sm" {
+  role = aws_iam_role.eso.name
+  policy_arn = "arn:aws:iam::aws:policy/SecretsManagerReadWrite"
+}

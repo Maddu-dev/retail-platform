@@ -15,8 +15,8 @@ scans all run before an image can be pushed; signing is mandatory.
 3. **Promotion by pull, not by push** — CI commits a new image tag to `retail-gitops`; ArgoCD
 pulls the desired state. Nothing reaches the cluster outside GitOps.
 4. **Advisory AI, never autonomous** — agents comment and open drafts; humans decide.
-5. **Explainability over convenience** — Terraform modules are hand-written (no community
-VPC/EKS modules); every resource is defensible line-by-line in an interview or audit.
+5. **Explicit over abstracted** — Terraform modules are hand-written rather than community
+modules; all resource behavior is visible in-repo, with no hidden module logic.
 
 ## Repository map
 
@@ -42,8 +42,12 @@ Stage/prod tags move by PR, never by CI.
 
 ![GitOps](docs/images/gitops-flow.png)
 
-- **ArgoCD** (app-of-apps; ApplicationSet graduation at 2+ services is a documented path)
-owns 16 Applications: platform bootstrap (sync wave 0) + 5 services × {dev, stage, prod}.
+- **ArgoCD (app-of-apps)** — a single root `Application` (`argocd/root.yaml`,
+sync-wave −1) manages 20 child Applications from the `argocd/apps/` directory
+(recurse, prune, selfHeal). Only the root is applied by hand; children are
+git-managed from then on. Platform bootstrap (wave 0) + 4 dev dep-apps +
+5 services × {dev, stage, prod}; an ApplicationSet at 2+ services remains a
+documented graduation path.
 - **Blue-green via Argo Rollouts** — ArgoCD alone cannot do blue-green. Dev runs plain
 Deployments; stage rehearses automated blue-green; prod runs Rollouts with
 `autoPromotionEnabled: false` (a human promotes).
@@ -112,6 +116,5 @@ ArgoCD manifests.
 provider churn is real (GitHub Models retired 2026-07-30; the gpt-4o shutdown was
 scheduled for 2027-01-14). Swapping providers is a config change, not an architecture
 change.
-- **Hand-written Terraform modules** — no community VPC/EKS black boxes.
 - **Blue-green message safety** — active-color-only consumption, Redis SETNX idempotency
 keys, DB unique constraints; traffic mirroring deliberately deferred.

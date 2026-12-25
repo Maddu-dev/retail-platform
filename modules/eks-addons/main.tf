@@ -57,6 +57,24 @@ resource "helm_release" "kube_prometheus_stack" {
     namespace = "monitoring"
     create_namespace = true
     wait = true
+
+        set = [
+    {
+        name = "grafana.additionalDataSources[0].name"
+        value = "Loki"
+    },
+    {
+        name = "grafana.additionalDataSources[0].type"
+        value = "loki"
+    },
+    {
+        name = "grafana.additionalDataSources[0].url"
+        value = "http://loki.monitoring.svc:3100"
+    },
+    {
+        name = "grafana.additionalDataSources[0].access"
+        value = "proxy"
+    }]
   
 }
 
@@ -78,6 +96,7 @@ resource "helm_release" "loki" {
   repository = "https://grafana.github.io/helm-charts"
   chart = "loki"
   version = "22.6.1"
+  namespace = "monitoring"
   create_namespace = true
   wait = true
 

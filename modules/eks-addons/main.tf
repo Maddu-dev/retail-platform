@@ -71,3 +71,66 @@ resource "helm_release" "keda" {
     wait = true
   
 }
+
+resource "helm_release" "loki" {
+  count = var.enable_monitoring ? 1 : 0
+  name = "loki"
+  repository = "https://grafana.github.io/helm-charts"
+  chart = "loki"
+  version = "22.6.1"
+  create_namespace = true
+  wait = true
+
+  set = [{
+    name = "deploymentMode"
+    value = "SingleBinary"
+  },
+  {
+    name = "singleBinary.replicas"
+    value = "1"
+  },
+  {
+    # dev sizing - no object storage needed
+    name = "loki.storage.type"
+    value = "filesystem"
+  }]
+}
+
+resource "helm_release" "alloy" {
+  count = var.enable_monitoring ? 1 : 0
+  name = "alloy"
+  repository = "https://grafana.github.io/helm-charts"
+  chart = "alloy"
+  version = "1.17.0"
+  namespace = "monitoring"
+  create_namespace = true
+  wait = true
+
+  values = [yamlencode({
+        alloy = {
+            configMap = {
+                create = true
+                content = <<-EOT
+                  discovery.kubernetes "pods" {
+                    role = "pod"
+                  }
+
+                  loki.source.kubernetes "pods" {
+                    targets    = discovery.kubernetes.pods.targets
+                    forward_to = [loki.write.default.receiver]
+                  }
+
+                  loki.write "default" {
+                    endpoint {
+                      url = "http://loki.monitoring.svc:3100/loki/api/v1/push"
+                    }
+                  }
+                EOT
+            }
+            mounts = {
+                varlog = true                 # /var/log on the node (kubelet pod logs)
+                dockercontainers = true     # /var/lib/docker/containers
+            }
+        }
+    })]
+}

@@ -79,7 +79,7 @@ module "eks_addons" {
     source = "../../modules/eks-addons"
     cluster_name = module.eks.cluster_name
     enable_keda = true
-    enable_monitoring = false
+    enable_monitoring = true
     eso_role_arn = module.eks.eso_role_arn 
     depends_on = [ module.eks ]
   
